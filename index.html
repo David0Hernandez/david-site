@@ -30,8 +30,8 @@
       --red-hover: #ff5c50;
       --red-dim: #de8e88;
 
-      --title-size: clamp(90px, 17vw, 340px);
-      --arch-size: clamp(80px, 14vw, 260px);
+      --title-size: clamp(108px, 20.4vw, 408px);
+      --arch-size: clamp(96px, 16.8vw, 312px);
 
       --news-tilt: -15deg;
       --news-shift-x: -22vw;
@@ -95,12 +95,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 10px;
+      padding: 18px 6px;
       z-index: 1000;
     }
 
     .brand {
-      width: 70px;
+      width: 100%;
       display: grid;
       place-items: center;
       user-select: none;
@@ -113,10 +113,11 @@
     }
 
     .nav {
-      margin-top: 24px;
+      margin-top: 26px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      gap: 12px;
       width: 100%;
     }
 
@@ -124,22 +125,27 @@
       display: block;
       color: #111;
       text-decoration: none;
-      padding: 10px 6px;
       text-align: center;
-      border: 1px solid rgba(0,0,0,.6);
-      border-radius: 4px;
-      transition: .2s;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 1px;
+      font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: 2px;
       text-transform: uppercase;
+      padding: 2px 4px;
+      transition: color .2s;
     }
 
-    .nav a:hover {
-      border-color: #111;
-      background: #111;
-      color: #fff;
+    .nav a:hover { color: #fff; }
+
+    /* Raya entre botones: trazo de marcador hecho a mano */
+    .nav-sep {
+      display: block;
+      width: 46px;
+      height: 10px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 10'%3E%3Cpath d='M2 6.2C8 4.6 13 6.8 19 5.4S31 4 36 5.6 42 5.2 44.5 4.4' fill='none' stroke='%23111' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M5 6.9C12 6 20 6.6 27 5.9S37 6.2 41 5.5' fill='none' stroke='%23111' stroke-width='1' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
     }
+
+    .nav-sep--b { transform: scaleX(-1) rotate(-3deg); }
 
     .spacer { flex: 1; }
 
@@ -392,7 +398,7 @@
 
     .contact-title {
       margin: 0 0 18px;
-      font-size: clamp(56px, 9vw, 120px);
+      font-size: clamp(67px, 10.8vw, 144px);
     }
 
     .cols {
@@ -661,26 +667,6 @@
         #131313;
     }
 
-    /* ================== Franjas pintadas (separan las partes de la página) ================== */
-    .franja {
-      position: relative;
-      z-index: 1;
-      margin-left: calc(50% - 50vw);
-      width: 100vw;
-      height: 130px;
-      margin-top: -10px;
-      margin-bottom: -10px;
-      background: url("images/franja-1.png") center / 100% 100% no-repeat;
-      pointer-events: none;
-    }
-
-    .franja--2 { background-image: url("images/franja-2.png"); }
-    .franja--3 { background-image: url("images/franja-3.png"); }
-
-    @media (max-width: 640px) {
-      .franja { height: 90px; }
-    }
-
     /* ================== Responsive ================== */
     @media (max-width: 640px) {
       .main {
@@ -697,7 +683,7 @@
 
       .footer-menu { font-size: 10px; }
 
-      .contact-title { font-size: 48px; }
+      .contact-title { font-size: 58px; }
     }
   </style>
 </head>
@@ -756,11 +742,13 @@
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="brand">
-      <img src="images/firma negro transparente.png" alt="Logo">
+      <img src="images/firma-negro-barra.png" alt="Logo">
     </div>
     <nav class="nav">
       <a href="#news">NEWS</a>
+      <span class="nav-sep" aria-hidden="true"></span>
       <a href="#archives">ARCH</a>
+      <span class="nav-sep nav-sep--b" aria-hidden="true"></span>
       <a href="#contact">CONT</a>
     </nav>
     <div class="spacer"></div>
@@ -838,9 +826,6 @@
         <button class="carousel-btn next" onclick="carousel(1)" aria-label="Siguiente">&#8250;</button>
       </div>
     </section>
-
-    <!-- Franja pintada: NEWS / ARCHIVES -->
-    <div class="franja" aria-hidden="true"></div>
 
     <!-- ARCHIVES -->
     <section id="archives" class="wrap">
@@ -926,8 +911,6 @@
       </div>
     </section>
 
-    <!-- Franja pintada: ARCHIVES / CONTACT -->
-    <div class="franja franja--2" aria-hidden="true"></div>
 
     <!-- CONTACT -->
     <section id="contact">
@@ -948,9 +931,6 @@
           </form>
         </div>
       </div>
-
-      <!-- Franja pintada: CONTACT / pie de página -->
-      <div class="franja franja--3" aria-hidden="true"></div>
 
       <!-- Footer -->
       <footer class="site-footer">
