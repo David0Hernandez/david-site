@@ -23,7 +23,6 @@
   var scoreEl = root.querySelector('.intro-score');
   var welcomeEl = root.querySelector('.intro-welcome');
   var WORD = 'welcome';
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- datos ---------- */
   var PAL = {"k":"#0b0b0b","h":"#ffdcb3","s":"#e6a46c","S":"#b06d3c","e":"#141414","m":"#7e321a","w":"#efefef","W":"#b9b9b9","b":"#3462a6","B":"#203f72","r":"#f14235","R":"#9c2318","o":"#f4f4f4","g":"#c4c4c4","G":"#6e6e6e","j":"#d8382c","J":"#8f2118","l":"#26323e","L":"#d9efff","z":"#b07850","Z":"#7d4f2e"};
@@ -285,8 +284,8 @@
   var RED = '#f14235', RED_HI = '#ff7a6a', RED_DK = '#b52a20', MIST = '#4e1712';
 
   /* ---------- tiempos (ms) ---------- */
-  var T = { walk: 160, shake: 560, paint: 680, paintEnd: 1880, turn: 1900, text: 1960, wDelay: 300, letter: 85, hold: 750, exitDur: 520 };
-  if (reduce) { T = { walk: 0, shake: 0, paint: 0, paintEnd: 0, turn: 0, text: 0, wDelay: 0, letter: 0, hold: 600, exitDur: 1 }; }
+  // entra caminando ~1.6 s, agita el spray, pinta ~4 s, gotea, se voltea y espera el clic
+  var T = { walk: 600, shake: 2200, paint: 2900, paintEnd: 6900, turn: 7500, text: 8300, wDelay: 400, letter: 170, hold: 1700, exitDur: 1100 };
 
   /* ---------- PRNG con semilla (mismo resultado siempre) ---------- */
   var seed = 7;
@@ -455,7 +454,9 @@
     raf = requestAnimationFrame(frame);
   }
 
+  var lastT = 0;
   function render(t) {
+    var dt = Math.min(64, Math.max(0, t - lastT)); lastT = t;
     ctx.drawImage(bg, 0, 0);
     var spriteY = groundY - 25; // la última fila del sprite queda sobre el borde de la acera
 
@@ -474,8 +475,8 @@
     }
 
     // goteo cuando termina de pintar
-    if (t > T.paintEnd - 120) {
-      var dp = ease((t - (T.paintEnd - 120)) / 420);
+    if (t > T.paintEnd - 200) {
+      var dp = ease((t - (T.paintEnd - 200)) / 1000);
       drips.forEach(function (dr, n) {
         var L = Math.round(dr.len * clamp(dp * (1 + (n % 3) * 0.2), 0, 1));
         ctx.fillStyle = RED_DK;
@@ -493,19 +494,19 @@
     else if (t < T.shake) {
       var wp = (t - T.walk) / (T.shake - T.walk);
       boy.x = -24 + (startX + 24) * wp;
-      name = Math.floor(t / 90) % 2 ? 'walk1' : 'walk0';
+      name = Math.floor(t / 150) % 2 ? 'walk1' : 'walk0';
     } else if (t < T.paint) {
-      boy.x = startX; name = Math.floor(t / 45) % 2 ? 'shake1' : 'shake0';
+      boy.x = startX; name = Math.floor(t / 90) % 2 ? 'shake1' : 'shake0';
     } else if (t < T.turn) {
       var want = target ? clamp(sigX + target[0] - 17, 2, W - 22) : boy.x;
-      boy.x += (want - boy.x) * 0.25;
-      name = Math.floor(t / 70) % 2 ? 'paint1' : 'paint0';
+      boy.x += clamp(want - boy.x, -dt * 0.06, dt * 0.06);
+      name = Math.floor(t / 120) % 2 ? 'paint1' : 'paint0';
     } else {
-      boy.x += (endX - boy.x) * 0.3;
-      name = Math.abs(endX - boy.x) > 1.5 ? (Math.floor(t / 80) % 2 ? 'walk1' : 'walk0') : (Math.floor(t / (welcomeAt !== null ? 110 : 160)) % 2 ? 'wave1' : 'wave0');
+      boy.x += clamp(endX - boy.x, -dt * 0.045, dt * 0.045);
+      name = Math.abs(endX - boy.x) > 0.5 ? (Math.floor(t / 150) % 2 ? 'walk1' : 'walk0') : (Math.floor(t / (welcomeAt !== null ? 180 : 320)) % 2 ? 'wave1' : 'wave0');
     }
     // en el welcome el chico salta de alegría
-    var hop = (welcomeAt !== null && name.indexOf('wave') === 0 && Math.floor((t - welcomeAt) / 140) % 2) ? -2 : 0;
+    var hop = (welcomeAt !== null && name.indexOf('wave') === 0 && Math.floor((t - welcomeAt) / 220) % 2) ? -2 : 0;
     if (t >= T.walk) drawSprite(name, boy.x, spriteY + hop, flip);
 
     // chorro de spray: de la boquilla al punto que pinta
@@ -532,6 +533,7 @@
     // si todavía está pintando, la firma se termina al instante
     if (t0 === null) { t0 = performance.now() - T.turn; nowT = T.turn; }
     else if (nowT < T.turn) { t0 -= (T.turn - nowT); nowT = T.turn; }
+    boy.x = clamp(sigX + SIG.w + 4, 2, W - 22); lastT = nowT;
     welcomeAt = Math.max(nowT, T.turn);
     root.classList.add('show-start', 'show-welcome');
   }
