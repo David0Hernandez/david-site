@@ -1020,13 +1020,15 @@
         <div class="cols">
           <div>
             <p>Escríbeme para colaboraciones o prensa.</p>
-            <p>Correo: <a href="mailto:tucorreo@ejemplo.com">tucorreo@ejemplo.com</a></p>
+            <p>Correo: <a href="mailto:1111davidh@gmail.com">1111davidh@gmail.com</a></p>
+            <p>Instagram: <a href="https://www.instagram.com/11david1/" target="_blank" rel="noopener">@11david1</a></p>
           </div>
-          <form onsubmit="event.preventDefault(); alert('Mensaje enviado (demo)');">
+          <!-- Al enviar, abre el correo del visitante con el mensaje listo para mandar -->
+          <form id="contactForm">
             <div style="display:grid; gap:12px">
-              <input type="text" placeholder="Tu nombre" required>
-              <input type="email" placeholder="Tu email" required>
-              <textarea placeholder="Tu mensaje"></textarea>
+              <input type="text" name="nombre" placeholder="Tu nombre" aria-label="Tu nombre" required>
+              <input type="email" name="email" placeholder="Tu email" aria-label="Tu email" required>
+              <textarea name="mensaje" placeholder="Tu mensaje" aria-label="Tu mensaje" required></textarea>
               <div><button class="btn" type="submit">Enviar</button></div>
             </div>
           </form>
@@ -1052,7 +1054,7 @@
           <div class="social-bar">
             <div class="social">
               <!-- Instagram -->
-              <a href="https://instagram.com/" target="_blank" aria-label="Instagram" rel="noopener">
+              <a href="https://www.instagram.com/11david1/" target="_blank" aria-label="Instagram" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="3" width="18" height="18" rx="5"></rect>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
@@ -1134,6 +1136,18 @@
       track.style.transform = `translateX(-${_carouselIdx * w}px)`;
     }
     window.addEventListener('resize', () => carousel(0));
+
+    // Formulario de contacto: arma un correo con el mensaje y lo abre en la app de correo del visitante
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const nombre = f.nombre.value.trim();
+      const email = f.email.value.trim();
+      const mensaje = f.mensaje.value.trim();
+      const asunto = 'Mensaje desde la página — ' + nombre;
+      const cuerpo = mensaje + '\n\n— ' + nombre + ' (' + email + ')';
+      window.location.href = 'mailto:1111davidh@gmail.com?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
+    });
 
     // Con el teclado (Tab), mueve el carrusel para que la tarjeta enfocada quede visible
     document.getElementById('photoCarousel').addEventListener('focusin', (e) => {
