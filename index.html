@@ -10,7 +10,7 @@
   <!-- Fuentes -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;700&family=Barlow+Condensed:wght@700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
 
   <!-- Preload imágenes -->
   <link rel="preload" as="image" href="images/fondo.jpeg">
@@ -667,6 +667,118 @@
         #131313;
     }
 
+    /* ================== Pantalla de inicio 8 bits ================== */
+    html.intro-on, html.intro-on body { overflow: hidden; }
+
+    .intro { position: fixed; inset: 0; z-index: 10000; background: #000; }
+
+    .intro-screen {
+      position: absolute;
+      inset: 14px;
+      border: 2px solid #2a2a2a;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      animation: introOn .26s steps(5, end) both;
+    }
+
+    .intro-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* líneas de TV vieja + viñeta */
+    .intro-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.24) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6) 100%);
+    }
+
+    .intro-hud {
+      position: absolute;
+      top: 16px;
+      z-index: 2;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #6d6d6d;
+    }
+    .intro-hud--l { left: 20px; }
+    .intro-hud--r { right: 20px; }
+
+    .intro-ui {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      text-align: center;
+      transform: translateY(-50%);
+      opacity: 0;
+    }
+    .intro.show-start .intro-ui { opacity: 1; }
+
+    .intro-start {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(12px, 1.4vw, 18px);
+      color: #fff;
+      background: none;
+      border: 0;
+      padding: 8px 10px;
+      animation: introBlink 1s steps(1, end) infinite;
+    }
+
+    .intro-sub {
+      margin-top: 12px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #6d6d6d;
+    }
+
+    .intro-skip {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      z-index: 4;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #8a8a8a;
+      background: none;
+      border: 0;
+      padding: 8px;
+    }
+
+    .intro-start:hover, .intro-skip:hover,
+    .intro-start:focus-visible, .intro-skip:focus-visible { color: var(--red); outline: none; }
+
+    .intro-cover { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+    @keyframes introOn {
+      0%   { transform: scale(.6, .01); filter: brightness(4); }
+      60%  { transform: scale(1, .01); filter: brightness(3); }
+      100% { transform: none; filter: none; }
+    }
+
+    @keyframes introBlink {
+      0%, 49%   { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .intro-screen { inset: 8px; border-radius: 14px; }
+      .intro-hud { font-size: 8px; top: 12px; }
+      .intro-hud--l { left: 12px; }
+      .intro-hud--r { right: 12px; }
+    }
+
     /* ================== Responsive ================== */
     @media (max-width: 640px) {
       .main {
@@ -690,49 +802,25 @@
 
 <body>
 
-  <!-- ===== WELCOME OVERLAY ===== -->
-  <div id="welcome-overlay" style="
-    position:fixed;inset:0;z-index:9999;background:#000;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-family:'Bebas Neue',sans-serif;color:#fff;overflow:hidden;
-  ">
-    <div id="wl-logo" style="
-      opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease;
-    "><img src="images/firma blanco transparente.png" alt="Logo" style="width:clamp(120px,20vw,260px);height:auto;display:block;"></div>
-    <div id="wl-text" style="
-      font-size:clamp(14px,3vw,32px);letter-spacing:12px;color:#f14235;
-      margin-top:12px;opacity:0;transition:opacity .6s ease .5s;text-transform:uppercase;
-    ">Bienvenidos</div>
-    <div id="wl-sub" style="
-      font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:3px;
-      color:#444;margin-top:18px;opacity:0;transition:opacity .6s ease .9s;text-transform:uppercase;
-    ">News · Archives · Contact</div>
-    <div id="wl-bar" style="
-      position:absolute;bottom:0;left:0;height:3px;background:#f14235;width:0;
-      transition:width 2.2s linear .3s;
-    "></div>
+  <!-- ===== PANTALLA DE INICIO 8 BITS (intro.js) ===== -->
+  <div id="intro" class="intro" role="dialog" aria-label="Pantalla de inicio">
+    <div class="intro-screen">
+      <canvas class="intro-canvas" aria-hidden="true"></canvas>
+      <div class="intro-hud intro-hud--l" aria-hidden="true">1UP <span class="intro-score">000000</span></div>
+      <div class="intro-hud intro-hud--r" aria-hidden="true">HI 002026</div>
+      <div class="intro-ui">
+        <button type="button" class="intro-start">[press start]</button>
+        <div class="intro-sub" aria-hidden="true">news · archives · contact</div>
+      </div>
+      <button type="button" class="intro-skip">saltar &gt;&gt;</button>
+    </div>
   </div>
-
   <script>
-    (function(){
-      var ov = document.getElementById('welcome-overlay');
-      var logo = document.getElementById('wl-logo');
-      var text = document.getElementById('wl-text');
-      var sub  = document.getElementById('wl-sub');
-      var bar  = document.getElementById('wl-bar');
-      requestAnimationFrame(function(){
-        requestAnimationFrame(function(){
-          logo.style.opacity='1'; logo.style.transform='translateY(0)';
-          text.style.opacity='1';
-          sub.style.opacity='1';
-          bar.style.width='100%';
-        });
-      });
-      setTimeout(function(){
-        ov.style.transition='opacity .6s ease';
-        ov.style.opacity='0';
-        setTimeout(function(){ ov.remove(); }, 650);
-      }, 2800);
+    // Si ya se vio en esta sesión, se quita antes de que se pinte
+    (function () {
+      var el = document.getElementById('intro'), seen = false;
+      try { seen = sessionStorage.getItem('chIntroVisto') === '1'; } catch (e) {}
+      if (seen) { el.parentNode.removeChild(el); } else { document.documentElement.classList.add('intro-on'); }
     })();
   </script>
 
@@ -1108,6 +1196,7 @@
       });
     })();
   </script>
+  <script src="intro.js" defer></script>
 </body>
 
 </html>
