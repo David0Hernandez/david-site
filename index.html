@@ -735,6 +735,18 @@
       animation: introBlink 1s steps(1, end) infinite;
     }
 
+    .intro-welcome {
+      display: none;
+      min-height: 1em;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(22px, 3.2vw, 44px);
+      letter-spacing: 4px;
+      color: #fff;
+    }
+    .intro.show-welcome .intro-start { display: none; }
+    .intro.show-welcome .intro-welcome { display: block; }
+    .intro.show-welcome .intro-skip { visibility: hidden; }
+
     .intro-sub {
       margin-top: 12px;
       font-family: 'Press Start 2P', monospace;
@@ -810,6 +822,7 @@
       <div class="intro-hud intro-hud--r" aria-hidden="true">HI 002026</div>
       <div class="intro-ui">
         <button type="button" class="intro-start">[press start]</button>
+        <div class="intro-welcome" aria-live="polite"></div>
         <div class="intro-sub" aria-hidden="true">news · archives · contact</div>
       </div>
       <button type="button" class="intro-skip">saltar &gt;&gt;</button>

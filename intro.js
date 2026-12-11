@@ -1,7 +1,8 @@
 /* ==========================================================================
    Pantalla de inicio 8 bits — un chico calvo pinta la firma con spray.
-   - Dura menos de 3 s si nadie toca nada; clic, tecla o "saltar" entra antes.
-   - Solo aparece la primera vez en la sesión (sessionStorage).
+   - Espera a que la persona haga clic o toque una tecla ("press start");
+     entonces escribe "welcome" y la pantalla se deshace en píxeles.
+   - "saltar" entra directo. Solo aparece la primera vez en la sesión.
    - El sonido suena solo después del primer clic o tecla.
    ========================================================================== */
 (function () {
@@ -20,6 +21,8 @@
   var startBtn = root.querySelector('.intro-start');
   var skipBtn = root.querySelector('.intro-skip');
   var scoreEl = root.querySelector('.intro-score');
+  var welcomeEl = root.querySelector('.intro-welcome');
+  var WORD = 'welcome';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- datos ---------- */
@@ -282,8 +285,8 @@
   var RED = '#f14235', RED_HI = '#ff7a6a', RED_DK = '#b52a20', MIST = '#4e1712';
 
   /* ---------- tiempos (ms) ---------- */
-  var T = { walk: 160, shake: 560, paint: 680, paintEnd: 1880, turn: 1900, text: 1960, auto: 2450, exitDur: 480 };
-  if (reduce) { T = { walk: 0, shake: 0, paint: 0, paintEnd: 0, turn: 0, text: 0, auto: 1400, exitDur: 1 }; }
+  var T = { walk: 160, shake: 560, paint: 680, paintEnd: 1880, turn: 1900, text: 1960, wDelay: 300, letter: 85, hold: 750, exitDur: 520 };
+  if (reduce) { T = { walk: 0, shake: 0, paint: 0, paintEnd: 0, turn: 0, text: 0, wDelay: 0, letter: 0, hold: 600, exitDur: 1 }; }
 
   /* ---------- PRNG con semilla (mismo resultado siempre) ---------- */
   var seed = 7;
@@ -390,11 +393,21 @@
   }
 
   /* ---------- sonido (solo después de un clic o tecla) ---------- */
+  var ac = null;
+  function blip(freq, at, dur) {
+    if (!ac) return;
+    var o = ac.createOscillator(), gn = ac.createGain();
+    o.type = 'square'; o.frequency.value = freq;
+    gn.gain.setValueAtTime(0.0001, at);
+    gn.gain.exponentialRampToValueAtTime(0.05, at + 0.005);
+    gn.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(gn).connect(ac.destination); o.start(at); o.stop(at + dur + 0.02);
+  }
   function chime() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      var ac = new AC(), t0 = ac.currentTime;
+      ac = new AC(); var t0 = ac.currentTime;
       [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) {
         var o = ac.createOscillator(), gn = ac.createGain();
         o.type = 'square'; o.frequency.value = f;
@@ -410,12 +423,14 @@
       var src = ac.createBufferSource(), fl = ac.createBiquadFilter(), gg = ac.createGain();
       src.buffer = buf; fl.type = 'highpass'; fl.frequency.value = 2500; gg.gain.value = 0.05;
       src.connect(fl).connect(gg).connect(ac.destination); src.start(t0);
-      setTimeout(function () { try { ac.close(); } catch (e) {} }, 1200);
+      // un blip por cada letra de "welcome"
+      for (var L = 0; L < WORD.length; L++) blip(880 + L * 70, t0 + T.wDelay / 1000 + L * T.letter / 1000, 0.05);
+      blip(1318.5, t0 + T.wDelay / 1000 + WORD.length * T.letter / 1000 + 0.05, 0.25);
     } catch (e) {}
   }
 
   /* ---------- animación ---------- */
-  var t0 = null, exiting = false, done = false, raf;
+  var t0 = null, exiting = false, done = false, raf, welcomeAt = null, nowT = 0;
   var boy = { x: -24 };
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -424,8 +439,18 @@
   function frame(now) {
     if (t0 === null) t0 = now;
     var t = now - t0;
-    if (!exiting && t >= T.auto) exit(false);
+    nowT = t;
     if (exiting) return;
+    if (welcomeAt !== null) {
+      var wt = t - welcomeAt - T.wDelay;
+      var n = wt < 0 ? 0 : (T.letter ? Math.min(WORD.length, Math.floor(wt / T.letter) + 1) : WORD.length);
+      // las letras que faltan ocupan su espacio (invisibles) para que la palabra no se corra
+      if (welcomeEl.getAttribute('data-n') !== String(n)) {
+        welcomeEl.setAttribute('data-n', n);
+        welcomeEl.innerHTML = '<span>' + WORD.slice(0, n) + '</span><span style="visibility:hidden">' + WORD.slice(n) + '</span>';
+      }
+      if (wt >= WORD.length * T.letter + T.hold) { exit(); return; }
+    }
     render(t);
     raf = requestAnimationFrame(frame);
   }
@@ -477,9 +502,11 @@
       name = Math.floor(t / 70) % 2 ? 'paint1' : 'paint0';
     } else {
       boy.x += (endX - boy.x) * 0.3;
-      name = Math.abs(endX - boy.x) > 1.5 ? (Math.floor(t / 80) % 2 ? 'walk1' : 'walk0') : (Math.floor(t / 160) % 2 ? 'wave1' : 'wave0');
+      name = Math.abs(endX - boy.x) > 1.5 ? (Math.floor(t / 80) % 2 ? 'walk1' : 'walk0') : (Math.floor(t / (welcomeAt !== null ? 110 : 160)) % 2 ? 'wave1' : 'wave0');
     }
-    if (t >= T.walk) drawSprite(name, boy.x, spriteY, flip);
+    // en el welcome el chico salta de alegría
+    var hop = (welcomeAt !== null && name.indexOf('wave') === 0 && Math.floor((t - welcomeAt) / 140) % 2) ? -2 : 0;
+    if (t >= T.walk) drawSprite(name, boy.x, spriteY + hop, flip);
 
     // chorro de spray: de la boquilla al punto que pinta
     if (target && name.indexOf('paint') === 0) {
@@ -498,12 +525,22 @@
     if (t >= T.text && !root.classList.contains('show-start')) root.classList.add('show-start');
   }
 
+  /* ---------- press start: clic o tecla ---------- */
+  function press() {
+    if (exiting || welcomeAt !== null) return;
+    chime();
+    // si todavía está pintando, la firma se termina al instante
+    if (t0 === null) { t0 = performance.now() - T.turn; nowT = T.turn; }
+    else if (nowT < T.turn) { t0 -= (T.turn - nowT); nowT = T.turn; }
+    welcomeAt = Math.max(nowT, T.turn);
+    root.classList.add('show-start', 'show-welcome');
+  }
+
   /* ---------- salida: la pantalla se deshace en bloques ---------- */
-  function exit(byUser) {
+  function exit() {
     if (exiting) return;
     exiting = true;
     cancelAnimationFrame(raf);
-    if (byUser) chime();
 
     var vw = window.innerWidth, vh = window.innerHeight;
     var cover = document.createElement('canvas');
@@ -542,19 +579,17 @@
   }
 
   function onKey(e) {
-    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); exit(true); }
+    if (e.key === 'Escape') { e.preventDefault(); exit(); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); }
   }
   function onResize() { if (!exiting) layout(); }
 
-  root.addEventListener('click', function () { exit(true); });
+  root.addEventListener('click', press);
   window.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
-  skipBtn.addEventListener('click', function (e) { e.stopPropagation(); exit(true); });
-  startBtn.addEventListener('click', function (e) { e.stopPropagation(); exit(true); });
+  skipBtn.addEventListener('click', function (e) { e.stopPropagation(); exit(); });
+  startBtn.addEventListener('click', function (e) { e.stopPropagation(); press(); });
 
   layout();
   raf = requestAnimationFrame(frame);
-  // por si la pestaña está en segundo plano y no corre requestAnimationFrame
-  setTimeout(function () { if (!exiting) exit(false); }, T.auto + 1500);
-  setTimeout(finish, T.auto + 1500 + T.exitDur + 600);
 })();
