@@ -38,7 +38,6 @@
       --news-shift-y: -8vh;
       --arch-shift-y: -4vh;
 
-      --edge-002-h: 150px;
     }
 
     /* ================== Reset ================== */
@@ -375,24 +374,6 @@
       color: var(--red-dim);
     }
 
-    /* ================== Franja 002 ================== */
-    .edge-image {
-      position: relative;
-      margin-left: calc(50% - 50vw);
-      width: 100vw;
-      height: var(--edge-002-h);
-      overflow: hidden;
-      display: none; /* oculta: era la transición a la zona negra; el fondo ahora es uniforme */
-    }
-
-    .edge-image::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: url("images/002.png") center bottom / cover no-repeat;
-      transform: scaleY(-1);
-    }
-
     /* ================== CONTACT ================== */
     #contact {
       position: relative;
@@ -490,7 +471,6 @@
       width: 100vw;
       background: transparent;
       color: #fff;
-      border-top: 1px solid rgba(255,255,255,.12);
     }
 
     .footer-wrap {
@@ -666,12 +646,10 @@
       100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
     }
 
-    /* ================== Fondo de semitonos (Ben-Day), tipo impresión ================== */
-    /* Muy sutil y detrás del contenido: focos con tramas de puntos rotadas (rosetas CMY),
-       puntos que crecen hacia la fuente de luz, y grano de papel. */
+    /* ================== Fondo: garabatos oscuros, fijo y uniforme ================== */
     .main { position: relative; }
 
-    #news, #archives, .edge-image, #contact { z-index: 1; }
+    #news, #archives, #contact { position: relative; z-index: 1; }
 
     .paper-fx {
       position: fixed;
@@ -679,104 +657,28 @@
       z-index: 0;
       pointer-events: none;
       background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-        radial-gradient(circle, rgba(242, 240, 234, .045) .75px, transparent 1.3px) 0 0 / 6px 6px,
-        radial-gradient(circle, rgba(242, 240, 234, .045) .75px, transparent 1.3px) 3px 3px / 6px 6px;
-      opacity: .32;
-      -webkit-mask-image: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,.35) 30%, #000 100%);
-              mask-image: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,.35) 30%, #000 100%);
+        url("images/fondo-garabatos.jpg") 0 0 / 510px auto repeat,
+        #131313;
     }
 
-    .print-fx {
-      position: fixed; /* fijo: el fondo se queda quieto al subir y bajar */
-      top: 0;
-      bottom: 0;
-      left: var(--sidebar-w);
-      right: 0;
-      overflow: hidden;
+    /* ================== Franjas pintadas (separan las partes de la página) ================== */
+    .franja {
+      position: relative;
+      z-index: 1;
+      margin-left: calc(50% - 50vw);
+      width: 100vw;
+      height: 130px;
+      margin-top: -10px;
+      margin-bottom: -10px;
+      background: url("images/franja-1.png") center / 100% 100% no-repeat;
       pointer-events: none;
-      z-index: 0;
     }
 
-    .foco {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: var(--top);
-      height: 1150px;
-      animation: focoFlicker 9s steps(1, end) infinite;
-      -webkit-mask-image: radial-gradient(circle at var(--sx) 0%, #000 0, #000 18%, transparent 78%);
-              mask-image: radial-gradient(circle at var(--sx) 0%, #000 0, #000 18%, transparent 78%);
-    }
+    .franja--2 { background-image: url("images/franja-2.png"); }
+    .franja--3 { background-image: url("images/franja-3.png"); }
 
-    .foco-cone {
-      position: absolute;
-      inset: 0;
-      transform-origin: var(--sx) 0%;
-      animation: focoSway 16s ease-in-out infinite alternate;
-      will-change: transform;
-      -webkit-mask-image: conic-gradient(from var(--from) at var(--sx) 0%, transparent 0deg, #000 6deg, #000 44deg, transparent 52deg, transparent 360deg);
-              mask-image: conic-gradient(from var(--from) at var(--sx) 0%, transparent 0deg, #000 6deg, #000 44deg, transparent 52deg, transparent 360deg);
-    }
-
-    .foco-light {
-      position: absolute;
-      inset: 0;
-      background: conic-gradient(from var(--from) at var(--sx) 0%, transparent 0deg, rgba(255,255,255,.06) 6deg, rgba(255,255,255,.02) 44deg, transparent 52deg, transparent 360deg);
-    }
-
-    .foco-glow {
-      position: absolute;
-      top: -80px;
-      width: 260px;
-      height: 260px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,.34), rgba(255,255,255,.08) 30%, transparent 62%);
-    }
-
-    /* Una "tinta": tres capas de la misma trama; los puntos crecen cerca de la luz */
-    .ink { position: absolute; inset: 0; opacity: var(--o); }
-
-    .ht {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      -webkit-mask-image: radial-gradient(circle at var(--cx, var(--sx)) var(--cy, 0%), #000 0, #000 var(--reach), transparent calc(var(--reach) + 16%));
-              mask-image: radial-gradient(circle at var(--cx, var(--sx)) var(--cy, 0%), #000 0, #000 var(--reach), transparent calc(var(--reach) + 16%));
-    }
-
-    .ht::before {
-      content: "";
-      position: absolute;
-      inset: -50%;
-      background: radial-gradient(circle, var(--ink) var(--r), transparent calc(var(--r) + .7px)) 0 0 / var(--g, 9px) var(--g, 9px);
-      transform: rotate(var(--ang));
-    }
-
-    /* Manchas de semitono grandes (como un degradado impreso) */
-    .ht-blob {
-      position: absolute;
-      border-radius: 50%;
-      --cx: 50%;
-      --cy: 50%;
-    }
-
-    @keyframes focoSway {
-      from { transform: rotate(-2deg); }
-      to   { transform: rotate(2deg); }
-    }
-
-    @keyframes focoFlicker {
-      0%   { opacity: 1; }
-      46%  { opacity: .86; }
-      47%  { opacity: 1; }
-      78%  { opacity: .9; }
-      79%  { opacity: 1; }
-      100% { opacity: 1; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .foco, .foco-cone { animation: none; }
+    @media (max-width: 640px) {
+      .franja { height: 90px; }
     }
 
     /* ================== Responsive ================== */
@@ -848,7 +750,7 @@
     })();
   </script>
 
-  <!-- Grano de papel + trama fina (fija, muy sutil) -->
+  <!-- Fondo fijo: garabatos oscuros -->
   <div class="paper-fx" aria-hidden="true"></div>
 
   <!-- Sidebar -->
@@ -867,66 +769,6 @@
   </aside>
 
   <main class="main">
-
-    <!-- ===== FONDO DE SEMITONOS (Ben-Day) — focos sutiles tipo impresión, FIJOS en pantalla =====
-         Cada .ink es una tinta (color + ángulo de trama). Sus tres .ht son la misma
-         trama con puntos más grandes cerca de la luz (--r = radio, --reach = alcance).
-         Para hacerlo más o menos visible, cambia --o en cada .ink. -->
-    <div class="print-fx" aria-hidden="true">
-
-      <div class="foco" style="--top:0%; --sx:94%; --from:190deg">
-        <div class="foco-cone">
-          <div class="foco-light"></div>
-          <div class="ink" style="--ink:#ff2e93; --ang:15deg; --o:.25">
-            <i class="ht" style="--r:.9px; --reach:58%"></i>
-            <i class="ht" style="--r:1.6px; --reach:34%"></i>
-            <i class="ht" style="--r:2.4px; --reach:14%"></i>
-          </div>
-          <div class="ink" style="--ink:#00e5ff; --ang:75deg; --o:.19">
-            <i class="ht" style="--r:.9px; --reach:50%"></i>
-            <i class="ht" style="--r:1.6px; --reach:28%"></i>
-            <i class="ht" style="--r:2.4px; --reach:10%"></i>
-          </div>
-        </div>
-        <div class="foco-glow" style="right:-60px"></div>
-      </div>
-
-      <div class="foco" style="--top:34%; --sx:3%; --from:118deg">
-        <div class="foco-cone">
-          <div class="foco-light"></div>
-          <div class="ink" style="--ink:#ffe600; --ang:0deg; --o:.15">
-            <i class="ht" style="--r:.9px; --reach:58%"></i>
-            <i class="ht" style="--r:1.6px; --reach:34%"></i>
-            <i class="ht" style="--r:2.4px; --reach:14%"></i>
-          </div>
-          <div class="ink" style="--ink:#fb4040; --ang:45deg; --o:.18">
-            <i class="ht" style="--r:.9px; --reach:50%"></i>
-            <i class="ht" style="--r:1.6px; --reach:28%"></i>
-            <i class="ht" style="--r:2.4px; --reach:10%"></i>
-          </div>
-        </div>
-      </div>
-      <!-- La luz del foco izquierdo va fuera del foco para que no se corte en línea recta -->
-      <div class="foco-glow" style="top:calc(34% - 80px); left:-60px"></div>
-
-      <!-- Manchas de semitono (degradado impreso): puntos grandes al centro, pequeños al borde -->
-      <div class="ht-blob" style="top:58%; right:-200px; width:640px; height:640px">
-        <div class="ink" style="--ink:#ffe600; --ang:45deg; --g:12px; --o:.10">
-          <i class="ht" style="--r:1.2px; --reach:40%"></i>
-          <i class="ht" style="--r:2.2px; --reach:24%"></i>
-          <i class="ht" style="--r:3.4px; --reach:10%"></i>
-        </div>
-      </div>
-
-      <div class="ht-blob" style="top:-14%; left:-240px; width:560px; height:560px">
-        <div class="ink" style="--ink:#ff2e93; --ang:45deg; --g:12px; --o:.09">
-          <i class="ht" style="--r:1.2px; --reach:40%"></i>
-          <i class="ht" style="--r:2.2px; --reach:24%"></i>
-          <i class="ht" style="--r:3.4px; --reach:10%"></i>
-        </div>
-      </div>
-
-    </div>
 
     <!-- NEWS -->
     <section id="news" class="wrap">
@@ -996,6 +838,9 @@
         <button class="carousel-btn next" onclick="carousel(1)" aria-label="Siguiente">&#8250;</button>
       </div>
     </section>
+
+    <!-- Franja pintada: NEWS / ARCHIVES -->
+    <div class="franja" aria-hidden="true"></div>
 
     <!-- ARCHIVES -->
     <section id="archives" class="wrap">
@@ -1081,8 +926,8 @@
       </div>
     </section>
 
-    <!-- Franja con 002 -->
-    <div class="edge-image" aria-hidden="true"></div>
+    <!-- Franja pintada: ARCHIVES / CONTACT -->
+    <div class="franja franja--2" aria-hidden="true"></div>
 
     <!-- CONTACT -->
     <section id="contact">
@@ -1103,6 +948,9 @@
           </form>
         </div>
       </div>
+
+      <!-- Franja pintada: CONTACT / pie de página -->
+      <div class="franja franja--3" aria-hidden="true"></div>
 
       <!-- Footer -->
       <footer class="site-footer">
