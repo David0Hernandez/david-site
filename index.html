@@ -195,22 +195,58 @@
       transition: transform .45s cubic-bezier(.4,0,.2,1);
       will-change: transform;
     }
-    .photo-carousel figure {
+    /* Cada tarjeta es un enlace a su entrada de ARCHIVES */
+    .ph-card {
+      position: relative;
       flex: 0 0 calc(33.333% - 8px);
-      margin: 0;
+      aspect-ratio: 3/4;
       overflow: hidden;
       border-radius: 6px;
-      aspect-ratio: 3/4;
+      background: #1a1a1a;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px;
+      color: #fff;
+      text-decoration: none;
     }
-    .photo-carousel img {
+    .ph-card img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       filter: grayscale(100%) contrast(1.08);
-      transition: transform .5s ease;
+      transition: transform .5s ease, filter .5s ease;
       display: block;
     }
-    .photo-carousel figure:hover img { transform: scale(1.04); }
+    .ph-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.08) 35%, rgba(0,0,0,.8) 100%);
+      pointer-events: none;
+    }
+    .ph-kicker, .ph-title { position: relative; z-index: 1; }
+    .ph-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.85);
+      margin-bottom: 6px;
+    }
+    .ph-title {
+      font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+      font-size: clamp(26px, 2.8vw, 40px);
+      line-height: .95;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 16px rgba(0,0,0,.5);
+    }
+    .ph-card:hover img, .ph-card:focus-visible img { transform: scale(1.04); filter: grayscale(0) contrast(1.05); }
+    .ph-card:hover .ph-title { color: var(--red-dim); }
+    .ph-card:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
     .carousel-btn {
       position: absolute;
       top: 50%;
@@ -232,7 +268,7 @@
     .carousel-btn.prev { left: 8px; }
     .carousel-btn.next { right: 8px; }
     @media (max-width: 700px) {
-      .photo-carousel figure { flex: 0 0 calc(80% - 6px); }
+      .ph-card { flex: 0 0 calc(80% - 6px); }
       .photo-carousel-wrap { margin-top: -10vw; }
     }
 
@@ -529,6 +565,202 @@
       color: #fff;
     }
 
+    /* ================== Cursor (igual que en Sitio CH) ================== */
+    html.ch-cursor-on, html.ch-cursor-on * { cursor: none !important; }
+
+    .ch-cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 10002;
+      visibility: hidden;
+      transition: left .09s steps(2, end), top .09s steps(2, end);
+    }
+
+    html.ch-cursor-on .ch-cursor { visibility: visible; }
+
+    .ch-cursor__dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      box-sizing: content-box;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fb4040;
+      border: 2px solid #fff;
+      box-shadow: 3px 2px 0 1px rgba(0, 229, 255, .85), -3px -2px 0 1px rgba(255, 46, 147, .75), 0 0 0 7px #fb404040;
+      opacity: .9;
+      transform: translate(-50%, -50%) scale(var(--s, 1));
+      transition: transform .2s steps(3, end);
+    }
+
+    .ch-shot {
+      position: fixed;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 10001;
+    }
+
+    .ch-shot > * { position: absolute; left: 0; top: 0; box-sizing: content-box; }
+
+    .ch-shot__burst {
+      clip-path: polygon(50.0% 0.0%, 54.7% 26.5%, 69.1% 3.8%, 63.3% 30.0%, 85.4% 14.6%, 70.0% 36.7%, 96.2% 30.9%, 73.5% 45.3%, 100.0% 50.0%, 73.5% 54.7%, 96.2% 69.1%, 70.0% 63.3%, 85.4% 85.4%, 63.3% 70.0%, 69.1% 96.2%, 54.7% 73.5%, 50.0% 100.0%, 45.3% 73.5%, 30.9% 96.2%, 36.7% 70.0%, 14.6% 85.4%, 30.0% 63.3%, 3.8% 69.1%, 26.5% 54.7%, 0.0% 50.0%, 26.5% 45.3%, 3.8% 30.9%, 30.0% 36.7%, 14.6% 14.6%, 36.7% 30.0%, 30.9% 3.8%, 45.3% 26.5%);
+      animation: chShotFlash .35s steps(4, end) both;
+    }
+
+    .ch-shot__burst--k { width: 46px; height: 46px; background: #000; }
+    .ch-shot__burst--y { width: 38px; height: 38px; background: #ffe600; }
+
+    .ch-shot__ring {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid #fb4040;
+      animation: chShotRing .5s steps(6, end) both;
+    }
+
+    .ch-shot__ret {
+      left: -32px !important;
+      top: -32px !important;
+      animation: chShotRet .55s steps(7, end) both;
+    }
+
+    @keyframes chShotRing {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(2); }
+      60%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes chShotRet {
+      0%   { opacity: 0; transform: scale(1.9) rotate(90deg); }
+      20%  { opacity: 1; }
+      55%  { opacity: 1; transform: scale(1) rotate(0); }
+      100% { opacity: 0; transform: scale(.85); }
+    }
+
+    @keyframes chShotFlash {
+      0%   { opacity: .95; transform: translate(-50%, -50%) scale(.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+    }
+
+    /* ================== Fondo de semitonos (Ben-Day), tipo impresión ================== */
+    /* Muy sutil y detrás del contenido: focos con tramas de puntos rotadas (rosetas CMY),
+       puntos que crecen hacia la fuente de luz, y grano de papel. */
+    .main { position: relative; }
+
+    #news, #archives, .edge-image, #contact { z-index: 1; }
+
+    .paper-fx {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(circle, rgba(242, 240, 234, .045) .75px, transparent 1.3px) 0 0 / 6px 6px,
+        radial-gradient(circle, rgba(242, 240, 234, .045) .75px, transparent 1.3px) 3px 3px / 6px 6px;
+      opacity: .32;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,.35) 30%, #000 100%);
+              mask-image: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,.35) 30%, #000 100%);
+    }
+
+    .print-fx {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -20px;
+      right: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .foco {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--top);
+      height: 1150px;
+      animation: focoFlicker 9s steps(1, end) infinite;
+      -webkit-mask-image: radial-gradient(circle at var(--sx) 0%, #000 0, #000 18%, transparent 78%);
+              mask-image: radial-gradient(circle at var(--sx) 0%, #000 0, #000 18%, transparent 78%);
+    }
+
+    .foco-cone {
+      position: absolute;
+      inset: 0;
+      transform-origin: var(--sx) 0%;
+      animation: focoSway 16s ease-in-out infinite alternate;
+      will-change: transform;
+      -webkit-mask-image: conic-gradient(from var(--from) at var(--sx) 0%, transparent 0deg, #000 6deg, #000 44deg, transparent 52deg, transparent 360deg);
+              mask-image: conic-gradient(from var(--from) at var(--sx) 0%, transparent 0deg, #000 6deg, #000 44deg, transparent 52deg, transparent 360deg);
+    }
+
+    .foco-light {
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from var(--from) at var(--sx) 0%, transparent 0deg, rgba(255,255,255,.06) 6deg, rgba(255,255,255,.02) 44deg, transparent 52deg, transparent 360deg);
+    }
+
+    .foco-glow {
+      position: absolute;
+      top: -80px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.34), rgba(255,255,255,.08) 30%, transparent 62%);
+    }
+
+    /* Una "tinta": tres capas de la misma trama; los puntos crecen cerca de la luz */
+    .ink { position: absolute; inset: 0; opacity: var(--o); }
+
+    .ht {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(circle at var(--cx, var(--sx)) var(--cy, 0%), #000 0, #000 var(--reach), transparent calc(var(--reach) + 16%));
+              mask-image: radial-gradient(circle at var(--cx, var(--sx)) var(--cy, 0%), #000 0, #000 var(--reach), transparent calc(var(--reach) + 16%));
+    }
+
+    .ht::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: radial-gradient(circle, var(--ink) var(--r), transparent calc(var(--r) + .7px)) 0 0 / var(--g, 9px) var(--g, 9px);
+      transform: rotate(var(--ang));
+    }
+
+    /* Manchas de semitono grandes (como un degradado impreso) */
+    .ht-blob {
+      position: absolute;
+      border-radius: 50%;
+      --cx: 50%;
+      --cy: 50%;
+    }
+
+    @keyframes focoSway {
+      from { transform: rotate(-2deg); }
+      to   { transform: rotate(2deg); }
+    }
+
+    @keyframes focoFlicker {
+      0%   { opacity: 1; }
+      46%  { opacity: .86; }
+      47%  { opacity: 1; }
+      78%  { opacity: .9; }
+      79%  { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .foco, .foco-cone { animation: none; }
+    }
+
     /* ================== Responsive ================== */
     @media (max-width: 640px) {
       .main {
@@ -598,6 +830,9 @@
     })();
   </script>
 
+  <!-- Grano de papel + trama fina (fija, muy sutil) -->
+  <div class="paper-fx" aria-hidden="true"></div>
+
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="brand">
@@ -614,6 +849,82 @@
 
   <main class="main">
 
+    <!-- ===== FONDO DE SEMITONOS (Ben-Day) — focos sutiles tipo impresión =====
+         Cada .ink es una tinta (color + ángulo de trama). Sus tres .ht son la misma
+         trama con puntos más grandes cerca de la luz (--r = radio, --reach = alcance).
+         Para hacerlo más o menos visible, cambia --o en cada .ink. -->
+    <div class="print-fx" aria-hidden="true">
+
+      <div class="foco" style="--top:0%; --sx:94%; --from:190deg">
+        <div class="foco-cone">
+          <div class="foco-light"></div>
+          <div class="ink" style="--ink:#ff2e93; --ang:15deg; --o:.25">
+            <i class="ht" style="--r:.9px; --reach:58%"></i>
+            <i class="ht" style="--r:1.6px; --reach:34%"></i>
+            <i class="ht" style="--r:2.4px; --reach:14%"></i>
+          </div>
+          <div class="ink" style="--ink:#00e5ff; --ang:75deg; --o:.19">
+            <i class="ht" style="--r:.9px; --reach:50%"></i>
+            <i class="ht" style="--r:1.6px; --reach:28%"></i>
+            <i class="ht" style="--r:2.4px; --reach:10%"></i>
+          </div>
+        </div>
+        <div class="foco-glow" style="right:-60px"></div>
+      </div>
+
+      <div class="foco" style="--top:29%; --sx:5%; --from:118deg">
+        <div class="foco-cone">
+          <div class="foco-light"></div>
+          <div class="ink" style="--ink:#ffe600; --ang:0deg; --o:.15">
+            <i class="ht" style="--r:.9px; --reach:58%"></i>
+            <i class="ht" style="--r:1.6px; --reach:34%"></i>
+            <i class="ht" style="--r:2.4px; --reach:14%"></i>
+          </div>
+          <div class="ink" style="--ink:#fb4040; --ang:45deg; --o:.18">
+            <i class="ht" style="--r:.9px; --reach:50%"></i>
+            <i class="ht" style="--r:1.6px; --reach:28%"></i>
+            <i class="ht" style="--r:2.4px; --reach:10%"></i>
+          </div>
+        </div>
+        <div class="foco-glow" style="left:-60px"></div>
+      </div>
+
+      <div class="foco" style="--top:52%; --sx:95%; --from:190deg">
+        <div class="foco-cone">
+          <div class="foco-light"></div>
+          <div class="ink" style="--ink:#00e5ff; --ang:15deg; --o:.20">
+            <i class="ht" style="--r:.9px; --reach:58%"></i>
+            <i class="ht" style="--r:1.6px; --reach:34%"></i>
+            <i class="ht" style="--r:2.4px; --reach:14%"></i>
+          </div>
+          <div class="ink" style="--ink:#ff2e93; --ang:75deg; --o:.20">
+            <i class="ht" style="--r:.9px; --reach:50%"></i>
+            <i class="ht" style="--r:1.6px; --reach:28%"></i>
+            <i class="ht" style="--r:2.4px; --reach:10%"></i>
+          </div>
+        </div>
+        <div class="foco-glow" style="right:-60px"></div>
+      </div>
+
+      <!-- Manchas de semitono (degradado impreso): puntos grandes al centro, pequeños al borde -->
+      <div class="ht-blob" style="top:44%; right:-180px; width:640px; height:640px">
+        <div class="ink" style="--ink:#ffe600; --ang:45deg; --g:12px; --o:.10">
+          <i class="ht" style="--r:1.2px; --reach:40%"></i>
+          <i class="ht" style="--r:2.2px; --reach:24%"></i>
+          <i class="ht" style="--r:3.4px; --reach:10%"></i>
+        </div>
+      </div>
+
+      <div class="ht-blob" style="top:12%; left:-220px; width:560px; height:560px">
+        <div class="ink" style="--ink:#ff2e93; --ang:45deg; --g:12px; --o:.09">
+          <i class="ht" style="--r:1.2px; --reach:40%"></i>
+          <i class="ht" style="--r:2.2px; --reach:24%"></i>
+          <i class="ht" style="--r:3.4px; --reach:10%"></i>
+        </div>
+      </div>
+
+    </div>
+
     <!-- NEWS -->
     <section id="news" class="wrap">
       <h1 class="title-news display">NEWS</h1>
@@ -623,14 +934,61 @@
       <div class="photo-carousel-wrap">
         <button class="carousel-btn prev" onclick="carousel(-1)" aria-label="Anterior">&#8249;</button>
         <div class="photo-carousel" id="photoCarousel">
-          <figure><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80" alt="Montreal winter street"></figure>
-          <figure><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=700&q=80" alt="City corner rainy"></figure>
-          <figure><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=700&q=80" alt="City skyline"></figure>
-          <figure><img src="https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=700&q=80" alt="Nature fog forest"></figure>
-          <figure><img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=700&q=80" alt="Nature landscape"></figure>
-          <figure><img src="https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=700&q=80" alt="Bogota city street"></figure>
-          <figure><img src="https://images.unsplash.com/photo-1465189684280-6a8fa9b19a7a?w=700&q=80" alt="Street corner night"></figure>
-          <figure><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=700&q=80" alt="Forest nature path"></figure>
+          <a class="ph-card" href="dailies/one-more-month-of-dailies.html">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&amp;q=80" alt="">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Day 1</span>
+          </a>
+          <a class="ph-card" href="dailies/seer-now-up-in-bazaar.html">
+            <img src="images/%23Vector%20%23graphic%20%23background.jpeg" alt="">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">"Seer" Now Up in Bazaar</span>
+          </a>
+          <a class="ph-card" href="dailies/paper-cuts-new-artwork.html">
+            <img src="images/Ferxxoo.jpeg" alt="">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Paper Cuts / New Artwork</span>
+          </a>
+          <a class="ph-card" href="dailies/survival-digital-collectibles.html">
+            <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Survival Digital Collectibles</span>
+          </a>
+          <a class="ph-card" href="dailies/new-singles-out-now.html">
+            <img src="https://images.unsplash.com/photo-1465189684280-6a8fa9b19a7a?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">New Singles Out Now</span>
+          </a>
+          <a class="ph-card" href="dailies/winter-tour-dates-announced.html">
+            <img src="https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Winter Tour Dates Announced</span>
+          </a>
+          <a class="ph-card" href="dailies/studio-sessions-vol-3.html">
+            <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Studio Sessions Vol. 3</span>
+          </a>
+          <a class="ph-card" href="dailies/limited-edition-prints-available.html">
+            <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Limited Edition Prints Available</span>
+          </a>
+          <a class="ph-card" href="dailies/collaboration-with-the-archive.html">
+            <img src="https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Collaboration with the Archive</span>
+          </a>
+          <a class="ph-card" href="dailies/live-at-the-forum-recap.html">
+            <img src="https://images.unsplash.com/photo-1450123269314-37cbe17046d1?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">Live at the Forum — Recap</span>
+          </a>
+          <a class="ph-card" href="dailies/new-ep-dropping-this-spring.html">
+            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=700&amp;q=80" alt="" loading="lazy">
+            <span class="ph-kicker">David Daily</span>
+            <span class="ph-title">New EP Dropping This Spring</span>
+          </a>
         </div>
         <button class="carousel-btn next" onclick="carousel(1)" aria-label="Siguiente">&#8250;</button>
       </div>
@@ -836,14 +1194,88 @@
     let _carouselIdx = 0;
     function carousel(dir) {
       const track = document.getElementById('photoCarousel');
-      const figures = track.querySelectorAll('figure');
+      const cards = track.querySelectorAll('.ph-card');
       const visible = window.innerWidth <= 700 ? 1 : 3;
-      const max = figures.length - visible;
+      const max = Math.max(0, cards.length - visible);
       _carouselIdx = Math.max(0, Math.min(_carouselIdx + dir, max));
-      const w = figures[0].offsetWidth + 12;
+      const w = cards[0].offsetWidth + 12;
       track.style.transform = `translateX(-${_carouselIdx * w}px)`;
     }
     window.addEventListener('resize', () => carousel(0));
+
+    // Con el teclado (Tab), mueve el carrusel para que la tarjeta enfocada quede visible
+    document.getElementById('photoCarousel').addEventListener('focusin', (e) => {
+      const card = e.target.closest('.ph-card');
+      if (!card) return;
+      const wrap = card.closest('.photo-carousel-wrap');
+      wrap.scrollLeft = 0;
+      const cards = Array.from(document.querySelectorAll('#photoCarousel .ph-card'));
+      const i = cards.indexOf(card);
+      const visible = window.innerWidth <= 700 ? 1 : 3;
+      if (i < _carouselIdx) carousel(i - _carouselIdx);
+      else if (i >= _carouselIdx + visible) carousel(i - visible + 1 - _carouselIdx);
+    });
+
+    // ===== Cursor: círculo rojo + mira al hacer clic (igual que en Sitio CH) =====
+    // Solo en computador (mouse); en celulares y tablets se deja el toque normal.
+    (function () {
+      if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+      var root = document.documentElement;
+      var cur = document.createElement('div');
+      cur.className = 'ch-cursor';
+      cur.setAttribute('aria-hidden', 'true');
+      var dot = document.createElement('div');
+      dot.className = 'ch-cursor__dot';
+      cur.appendChild(dot);
+      document.body.appendChild(cur);
+
+      var over = false, down = false;
+      function scale() { dot.style.setProperty('--s', down ? .55 : (over ? 1.9 : 1)); }
+
+      var SHOT =
+        '<div class="ch-shot__burst ch-shot__burst--k"></div>' +
+        '<div class="ch-shot__burst ch-shot__burst--y"></div>' +
+        '<div class="ch-shot__ring"></div>' +
+        '<svg class="ch-shot__ret" width="64" height="64" viewBox="0 0 132 132" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="square">' +
+          '<circle cx="66" cy="66" r="34" stroke="#fb4040"></circle>' +
+          '<path d="M66 4V44M66 88V128M4 66H44M88 66H128"></path>' +
+          '<path d="M24 24V38M24 24H38M108 24V38M108 24H94M24 108V94M24 108H38M108 108V94M108 108H94" stroke-width="1.5"></path>' +
+          '<circle cx="66" cy="66" r="2.5" fill="#fff"></circle>' +
+        '</svg>';
+
+      function shot(x, y) {
+        var s = document.createElement('div');
+        s.className = 'ch-shot';
+        s.setAttribute('aria-hidden', 'true');
+        s.style.left = x + 'px';
+        s.style.top = y + 'px';
+        s.innerHTML = SHOT;
+        document.body.appendChild(s);
+        setTimeout(function () { s.remove(); }, 900);
+      }
+
+      document.addEventListener('mousemove', function (e) {
+        cur.style.left = e.clientX + 'px';
+        cur.style.top = e.clientY + 'px';
+        root.classList.add('ch-cursor-on');
+        var t = e.target;
+        over = !!(t && t.closest && t.closest('a,button,input,textarea'));
+        scale();
+      }, { passive: true });
+
+      document.addEventListener('mousedown', function (e) {
+        down = true;
+        scale();
+        shot(e.clientX, e.clientY);
+      });
+
+      document.addEventListener('mouseup', function () { down = false; scale(); });
+
+      document.addEventListener('mouseout', function (e) {
+        if (!e.relatedTarget) { root.classList.remove('ch-cursor-on'); down = false; scale(); }
+      });
+    })();
   </script>
 </body>
 

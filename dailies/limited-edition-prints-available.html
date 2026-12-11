@@ -6,7 +6,7 @@
   <title>Limited Edition Prints Available — David Daily</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inconsolata:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: #0d0d0d; }
@@ -15,9 +15,19 @@
     .back { display: inline-block; color: #f14235; text-decoration: none; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 48px; border-bottom: 1px solid #f14235; padding-bottom: 1px; }
     .back:hover { opacity: .7; }
     .kicker { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #f14235; margin-bottom: 12px; }
-    h1 { font-weight: 700; font-size: clamp(28px, 5vw, 52px); line-height: 1.1; color: #fff; margin-bottom: 16px; }
+    h1 { position: relative; z-index: 1; font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; font-size: clamp(52px, 10vw, 112px); line-height: .9; letter-spacing: 1px; text-transform: uppercase; color: #f14235; margin-bottom: 20px; text-shadow: 0 4px 28px rgba(0,0,0,.55); }
     .date { font-size: 13px; letter-spacing: 1.5px; color: #666; margin-bottom: 48px; border-bottom: 1px solid #222; padding-bottom: 24px; }
     p { margin-bottom: 22px; color: #ccc; }
+
+    /* ===== PORTADA: foto de la entrada (la misma de su tarjeta en NEWS) ===== */
+    .hero { position: relative; width: min(1000px, calc(100vw - 32px)); left: 50%; transform: translateX(-50%); aspect-ratio: 21 / 9; overflow: hidden; background: #161616; }
+    .hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(13,13,13,.55) 72%, #0d0d0d 100%); }
+    .hero + .kicker { position: relative; z-index: 1; margin-top: -84px; }
+    @media (max-width: 640px) {
+      .hero { aspect-ratio: 4 / 3; }
+      .hero + .kicker { margin-top: -56px; }
+    }
     hr { border: none; border-top: 1px solid #222; margin: 40px 0; }
 
     /* ===== TYPEWRITER OVERLAY ===== */
@@ -56,6 +66,9 @@
   </div>
 
   <a class="back" href="../index.html">← Volver</a>
+  <figure class="hero">
+    <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1600&amp;q=80" alt="Landscape">
+  </figure>
   <div class="kicker">David Daily</div>
   <h1>Limited Edition Prints Available</h1>
   <div class="date">2023 · SEP 22</div>
